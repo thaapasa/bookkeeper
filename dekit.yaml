@@ -1,0 +1,85 @@
+# Local development tasks for dekit. `mise start` runs it, see README.md.
+tasks:
+  dev/:
+  dev/server:
+    # Runs the migrations before it starts the server.
+    cmd: bun server
+    deps: [db/postgres]
+    ready: { tcp: 10100 }
+    autostart: true
+  dev/client:
+    cmd: bun ui
+    ready: { tcp: 10110 }
+    autostart: true
+
+  check/:
+  check/lint:
+    # ESLint also runs Prettier, so this formats the code too (same as `bun format`).
+    type: job
+    cmd: bun lint-eslint --fix
+  check/typecheck:
+    type: job
+    cmd: bun lint-tsc
+  check/lint-claude:
+    type: job
+    cmd: bun lint-claude
+  check/find-cyclic:
+    type: job
+    cmd: bun find-cyclic
+  check/test-unit:
+    type: job
+    cmd: bun test-unit
+  check/test:
+    # The integration tests call the running dev server.
+    type: job
+    cmd: bun test
+    deps: [dev/server]
+  check/test-watch:
+    cmd: bun test --watch src/shared
+
+  db/:
+  db/postgres:
+    type: job
+    cmd: docker compose -f docker-compose.dev.yml up --detach --wait db
+  db/migrate:
+    type: job
+    cmd: bun migrate
+    deps: [db/postgres]
+  db/rollback:
+    type: job
+    cmd: bun rollback
+    deps: [db/postgres]
+  db/seed:
+    type: job
+    cmd: bun seed
+    deps: [db/postgres]
+  db/example-data:
+    type: job
+    cmd: bun example-data
+    deps: [db/postgres]
+  db/dump-schema:
+    type: job
+    cmd: bun dump-schema
+    deps: [db/postgres]
+  db/drop:
+    type: job
+    cmd: bun drop-db
+    deps: [db/postgres]
+
+  prod/:
+  prod/copy-db:
+    # Replaces the local database with a dump of the prod database.
+    type: job
+    cmd: script/copy-prod-db.sh
+    deps: [db/postgres]
+  prod/copy-images:
+    type: job
+    cmd: script/copy-prod-images.sh
+
+  build/:
+  build/client:
+    type: job
+    cmd: bun build-client
+  build/server:
+    type: job
+    cmd: bun build-server

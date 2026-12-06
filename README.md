@@ -5,27 +5,21 @@ A personal expense tracking web application for managing income, expenses, and t
 ## Quick Start
 
 ```bash
-# Install tools (Bun, Node, jq, claudelint, PostgreSQL client tools, rsync)
-# and dependencies
+# Install tools (Bun, Node, jq, claudelint, PostgreSQL client tools, rsync,
+# dekit) and dependencies
 mise install
-
-# Start dev database (Docker, see docker-compose.dev.yml)
-bun dev-db
 
 # Create .env file (see Settings section below)
 
-# Run database migrations
-bun migrate
+# Start the dev database, the server and the client dev server in dekit
+mise start
 
-# Add example data (optional)
+# Add example data (optional, the db/seed task in dekit)
 bun seed
-
-# Start server (in one terminal)
-bun server
-
-# Start client dev server (in another terminal)
-bun ui
 ```
+
+The client runs at http://localhost:10110. It sends the `/api` requests to the
+server at port 10100, and the dev database listens at port 10132.
 
 ## Development
 
@@ -47,6 +41,29 @@ git config branch.master.rebase true
 The project uses [mise](https://mise.jdx.dev/) to install its tools, as listed in
 `mise.toml`. `mise install` installs the tools and then runs `bun install`.
 
+### Local development tasks
+
+Run `mise start` to start the local development tasks in
+[dekit](https://dekit.run), a process manager with a terminal UI. mise installs
+dekit, and `dekit.yaml` lists its tasks. dekit first starts the local database
+with `docker compose up --detach --wait`, and then the server (`bun server`,
+which also runs the migrations) and the Vite dev server (`bun ui`). The database
+container is not tied to dekit, so it keeps running after you quit; stop it with
+`bun dev-db-stop`. The other tasks start only when you ask for them:
+
+- `check/`: lint with `--fix` (also formats the code), typecheck, claudelint,
+  the cyclic import check, the unit tests, all tests (starts the server first,
+  since the integration tests need it) and a watch mode for the unit tests
+- `db/`: migrate, rollback, seed, example data, dump the schema and drop the
+  database
+- `prod/`: copy the prod database or the prod images to local
+- `build/`: build the client or the server
+
+In the UI, select a task and press `s` to start it, `r` to restart it or `x` to
+stop it. Press `q` to quit, and then `d` to leave the tasks running in the
+background. A running dekit keeps its own copy of the tasks, so after you edit
+`dekit.yaml`, run `dekit reload --yes` to take the changes.
+
 ### Database
 
 The full database schema is documented in [`docs/SCHEMA.sql`](docs/SCHEMA.sql).
@@ -63,15 +80,15 @@ log in to database (for example, with DBeaver), and create the missing role.
 
 Create file `.env` with the following contents (adjust as required):
 
-Local dev DB is running on port `15488` by default (if started via Docker
+Local dev DB is running on port `10132` by default (if started via Docker
 with `bun dev-db`).
 
 ```ini
-SERVER_PORT=3100
+SERVER_PORT=10100
 LOG_LEVEL=info
 SHOW_ERROR_CAUSE=true
 SESSION_TIMEOUT=20 minutes
-DB_URL=postgresql://postgres:postgres@localhost:15488/postgres
+DB_URL=postgresql://postgres:postgres@localhost:10132/postgres
 DB_SSL=false
 ```
 
@@ -146,6 +163,8 @@ This project includes comprehensive documentation for both developers and AI age
 
 - [Architecture](./ARCHITECTURE.md) — Codebase structure, technology stack, coding patterns,
   and how expense sums and user balances are calculated
+- [Design](./design/Kukkaro/README.md) — The UI design as a Brilliant project, and how it maps
+  to the code
 - [Hosting](./HOSTING.md) — Release workflow, running the Docker image, and the production setup
 - [Archived plans / ADRs](./docs/archive/) — Historical decision records (date handling,
   state management migration, Suspense migration, UI modernization, Docker deployment)

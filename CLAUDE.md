@@ -8,8 +8,8 @@ transfers between users with split/division tracking. Finnish-language UI.
 ```bash
 mise install             # Install tools (mise.toml) and run bun install
 bun install              # Install dependencies
-bun server               # Start backend dev server (port 3100, auto-runs migrations)
-bun ui                   # Start frontend dev server (port 3000, proxies /api to 3100)
+bun server               # Start backend dev server (port 10100, auto-runs migrations)
+bun ui                   # Start frontend dev server (port 10110, proxies /api to 10100)
 bun test                 # Run all tests (unit + integration)
 bun test-unit            # Run only unit tests (src/shared/**)
 bun test-integration     # Run only integration tests (require running dev server)
@@ -26,7 +26,7 @@ bun lint-claude          # Check Claude Code files with claudelint
 ## Databases
 
 **NEVER connect to the prod DB (`PROD_DB_URL`) unless explicitly asked — not even for
-read-only queries.** Use the local dev DB (`DB_URL`, localhost:15488) for all queries
+read-only queries.** Use the local dev DB (`DB_URL`, localhost:10132) for all queries
 and data verification: it contains similar or equal data, as prod dumps are taken to
 the local DB often for safe development.
 
@@ -43,6 +43,21 @@ the production setup.
 - `migrations/` — Knex migration files (raw SQL in `knex.raw()`)
 
 Import aliases: `shared/*`, `client/*`, `server/*` resolve from `src/`.
+
+## Local development tasks
+
+`mise start` runs [dekit](https://dekit.run), and `dekit.yaml` lists its tasks.
+When you add, rename or remove a server, a check or a project script, update
+`dekit.yaml` and the dekit section in `README.md` to match.
+
+dekit has a terminal UI, so don't run `mise start` yourself. Run the commands
+in `dekit.yaml` directly.
+
+## Design
+
+The UI design is a Brilliant project in `design/Kukkaro/`. See
+`design/Kukkaro/README.md` for its structure and for how it maps to the code.
+Code reviews skip `design/`.
 
 ## Frontend Conventions
 

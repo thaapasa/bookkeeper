@@ -11,7 +11,7 @@ import { logger } from 'server/Logger';
 import { captureTestState, cleanupTestDataSince, TestState } from './TestCleanup';
 
 const HOST = 'localhost';
-const PORT = 3100;
+const PORT = 10100;
 
 /**
  * Sends a raw HTTP request and returns the response status code. Needed because

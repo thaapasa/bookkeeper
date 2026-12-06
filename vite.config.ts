@@ -47,10 +47,11 @@ export default defineConfig({
     },
   },
   server: {
-    port: 3000,
+    port: 10110,
+    strictPort: true,
     proxy: {
-      '/api': 'http://localhost:3100',
-      '/content': 'http://localhost:3100',
+      '/api': 'http://localhost:10100',
+      '/content': 'http://localhost:10100',
     },
   },
   build: {

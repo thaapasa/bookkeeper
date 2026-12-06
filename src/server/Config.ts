@@ -20,12 +20,12 @@ export const config = {
   bunVersion: Bun.version,
 
   host: hostname(),
-  port: port ? parseInt(port, 10) : 3100,
+  port: port ? parseInt(port, 10) : 10100,
   refreshTokenTimeout: process.env.REFRESH_TOKEN_TIMEOUT || '1 month',
   logLevel: process.env.LOG_LEVEL || 'info',
   showErrorCause: process.env.SHOW_ERROR_CAUSE === 'true',
   sessionTimeout: process.env.SESSION_TIMEOUT || '30 minutes',
-  dbUrl: process.env.DB_URL || 'postgresql://postgres:postgres@localhost/postgres',
+  dbUrl: process.env.DB_URL || 'postgresql://postgres:postgres@localhost:10132/postgres',
   dbSSL: process.env.DB_SSL === 'true',
   webhookUrl: process.env.SLACK_WEBHOOK_URL as string | undefined,
 

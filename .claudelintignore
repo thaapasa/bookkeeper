@@ -1,3 +1,6 @@
+# Brilliant writes the design files
+design/
+
 # Dependencies
 node_modules/
 vendor/

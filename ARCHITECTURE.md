@@ -98,9 +98,13 @@ src/
 └── tools/            # Development tools and scripts
 
 config/               # Legacy SQL snippets (schema, example data, queries)
+design/Kukkaro/       # Brilliant UI design (design/Kukkaro/README.md)
 docs/                 # Feature docs, SCHEMA.sql, archived plans
 migrations/           # Knex migration files (raw SQL in knex.raw())
 ```
+
+The UI design is a [Brilliant](https://brilliant.design) project. See
+[design/Kukkaro/README.md](./design/Kukkaro/README.md) for how it maps to the code.
 
 ## Key Architectural Patterns
 

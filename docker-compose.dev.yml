@@ -1,5 +1,5 @@
 # Local development database. Matches the credentials in .env.ci and the
-# DB_URL that dev .env files are expected to point at (port 15488).
+# DB_URL that dev .env files are expected to point at (port 10132).
 # Start with: bun dev-db   (wraps `docker compose -f docker-compose.dev.yml up -d`)
 
 services:
@@ -12,7 +12,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgres
     ports:
-      - "15488:5432"
+      - "10132:5432"
     volumes:
       - bookkeeper-dev-db:/var/lib/postgresql
     healthcheck:

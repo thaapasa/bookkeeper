@@ -311,7 +311,7 @@ bun test src/shared/util/Money.test.ts  # Single file
 
 ### Integration test setup
 
-Integration tests hit `http://localhost:3100`, so `bun server` must be running. They log
+Integration tests hit `http://localhost:10100`, so `bun server` must be running. They log
 into the seeded `Mäntyniemi` group as user `sale` and rely on a fixed baseline of seed
 data:
 
