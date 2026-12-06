@@ -40,24 +40,6 @@ const AUTO_GROUPING_IDS_SUBQUERY = /*sql*/ `(
   )
 )`;
 
-/**
- * EXISTS condition that checks if an expense matches a specific grouping,
- * either by direct assignment or by auto-grouping via category.
- */
-export const EXPENSE_MATCHES_GROUPING = /*sql*/ `(
-  e.grouping_id = $/groupingId/
-  OR (e.grouping_id IS NULL AND EXISTS (
-    SELECT 1 FROM expense_groupings eg
-    JOIN expense_grouping_categories egc ON egc.expense_grouping_id = eg.id
-    WHERE eg.id = $/groupingId/
-      AND eg.group_id = e.group_id
-      AND egc.category_id IN (e.category_id, (SELECT parent_id FROM categories WHERE id = e.category_id))
-      AND (eg.start_date IS NULL OR eg.start_date <= e.date)
-      AND (eg.end_date IS NULL OR eg.end_date >= e.date)
-      AND (eg.only_own IS FALSE OR e.user_id = $/userId/)
-  ))
-)`;
-
 export function expenseSelectClause(
   where: string,
   orderBy = 'ORDER BY date ASC, title ASC, id',

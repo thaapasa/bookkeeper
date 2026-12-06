@@ -11,7 +11,7 @@ import {
 } from 'shared/types';
 import { groupingImageHandler } from 'server/content/GroupingImage';
 
-import { dbRowToExpense, EXPENSE_MATCHES_GROUPING, expenseSelectClause } from '../BasicExpenseDb';
+import { dbRowToExpense, expenseSelectClause } from '../BasicExpenseDb';
 import { dbMain, DbTask } from '../Db';
 
 const GROUPING_ORDER = /*sql*/ `eg.start_date DESC NULLS LAST, eg.title`;
@@ -37,6 +37,24 @@ const EXPENSE_SUM_SUBSELECT = /*sql*/ `
         )
       )
 `;
+
+/**
+ * EXISTS condition that checks if an expense matches a specific grouping,
+ * either by direct assignment or by auto-grouping via category.
+ */
+const EXPENSE_MATCHES_GROUPING = /*sql*/ `(
+  e.grouping_id = $/groupingId/
+  OR (e.grouping_id IS NULL AND EXISTS (
+    SELECT 1 FROM expense_groupings eg
+    JOIN expense_grouping_categories egc ON egc.expense_grouping_id = eg.id
+    WHERE eg.id = $/groupingId/
+      AND eg.group_id = e.group_id
+      AND egc.category_id IN (e.category_id, (SELECT parent_id FROM categories WHERE id = e.category_id))
+      AND (eg.start_date IS NULL OR eg.start_date <= e.date)
+      AND (eg.end_date IS NULL OR eg.end_date >= e.date)
+      AND (eg.only_own IS FALSE OR e.user_id = $/userId/)
+  ))
+)`;
 
 const EXPENSE_JOIN_TO_GROUPING = /*sql*/ `
   WHERE e.group_id = $/groupId/

@@ -57,6 +57,11 @@ tasks:
     type: job
     cmd: bun example-data
     deps: [db/postgres]
+  db/demo-data:
+    # Adds a demo household with current data for screenshots. Leaves other groups alone.
+    type: job
+    cmd: bun demo-data
+    deps: [db/postgres]
   db/dump-schema:
     type: job
     cmd: bun dump-schema

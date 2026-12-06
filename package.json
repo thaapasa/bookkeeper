@@ -31,6 +31,7 @@
     "rollback": "knex migrate:rollback",
     "seed": "knex seed:run",
     "example-data": "bun run src/tools/addExampleData.ts",
+    "demo-data": "GRAFANA_LOKI_HOST= LOG_LEVEL=info bun run src/tools/addDemoData.ts",
     "find-cyclic": "bunx madge --extensions ts,tsx --circular .",
     "lint-claude": "claudelint check-all",
     "lint-claude-fix": "claudelint format --fix"

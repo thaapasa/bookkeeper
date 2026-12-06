@@ -54,8 +54,8 @@ container is not tied to dekit, so it keeps running after you quit; stop it with
 - `check/`: lint with `--fix` (also formats the code), typecheck, claudelint,
   the cyclic import check, the unit tests, all tests (starts the server first,
   since the integration tests need it) and a watch mode for the unit tests
-- `db/`: migrate, rollback, seed, example data, dump the schema and drop the
-  database
+- `db/`: migrate, rollback, seed, example data, demo data, dump the schema
+  and drop the database
 - `prod/`: copy the prod database or the prod images to local
 - `build/`: build the client or the server
 
@@ -123,6 +123,18 @@ When these are omitted, the server runs without any telemetry overhead.
 
 Setup database schema by running `bun migrate`.
 Add example data by running `bun seed`.
+
+### Demo data for screenshots
+
+To take screenshots without your own data, run `bun demo-data` (the
+`db/demo-data` task in dekit). It adds the household "Virtasen koti" with the
+users `aino` and `eero`, whose password is `salasana`. Unlike `bun seed`, it
+doesn't clear the database, and it leaves the other groups alone.
+
+The first run adds the monthly bills and salaries as recurring expenses, and
+purchases from the start of the month two months back up to today. When you run
+it again, it adds purchases for the days since the last run. A second run on the
+same day adds nothing.
 
 Start server by running `bun server`.
 
