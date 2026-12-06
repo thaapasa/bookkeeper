@@ -1,5 +1,5 @@
 [tools]
-bun = "1.4.4"
+bun = "1.4.5"
 # claudelint (`bun lint-claude`) is an npm package that runs on Node.
 node = "24"
 "npm:claude-code-lint" = "0.10.0"
