@@ -1,0 +1,23 @@
+bp:v1
+canvas:
+  backgroundEnabled: false
+---
+a075ace0273ab4a8 fr p(0,0) s(1280,640) f[(dc0be372a240f4fa,tok(color.surface.container.high,#EEEBE1))] clip "GitHub social preview"
+  6f96a81c18ecaba2 r p(600,64) s(840,597) f[(fb240a98dd8fb3e9,img(Assets/Screenshots/MonthlyExpensesPage-light.webp))] st[(34b872196660bebc,tok(color.outline,#C7C2AF),w(1.5:$stroke.width.mid),pos(i))] rd(16:$radius.lg) shadow(tok(color.shadow,#1B1D20),o(0.1:$visibility.faint),y(4),blur(12),id(36fa12ee61b6fc24)) shadow(tok(color.shadow,#1B1D20),o(0.2:$visibility.subtle),y(24),blur(48),id(825e1d9026356b4a)) "Monthly expenses, light"
+  b2db2faccf1a1f6e r p(500,300) s(660,469) f[(3fc5551aac318bc2,img(Assets/Screenshots/GroupingExpensesPage-dark.webp))] rd(16:$radius.lg) shadow(tok(color.shadow,#1B1D20),o(0.2:$visibility.subtle),y(8),blur(16),id(4fafb7e7674f3dd2)) shadow(tok(color.shadow,#1B1D20),o(0.4:$visibility.soft),y(32),blur(64),id(6690b40c87b39931)) "Grouping, dark"
+  489f37be5b70afbd al(v,g(16:$spacing.lg),pad(0:$spacing.none)) p(72,165) s(400,hug:282) f[] "Text"
+    fa76f45f89424962 al(h,y(c),g(24:$spacing.xl),pad(0:$spacing.none)) p(0,0) s(hug:284.36,hug:72) f[] "Wordmark"
+      4da86d703d2d63b6 r p(0,0) s(72,72) f[(9994c24fe40291da,img(Assets/kukkaro-icon.png,fit))] "Icon"
+      fa4c62e35ce63932 t("Kukkaro",Oswald:$font.family.heading,64:$font.size.6xl,light:$font.weight.subtle,align(l),lh(1:$font.lineHeight.none)) p(96,4) s(hug:188.36,hug:64) f[(4ab6908062fa3d94,tok(color.text.primary,#000000))] "Text 1"
+    b641a221d1216366 t("Expense tracking for shared households",Inter:$font.family,32:$font.size.2xl,m:$font.weight.mid,align(l),lh(1.375:$font.lineHeight.snug)) p(0,88) s(fill,hug:88) ext(400,) f[(2b1c36c251f1d326,tok(color.text.primary,#000000))] "Text 2"
+    faac737aa18b773d t("Split costs, income and transfers between the people you live with, and see who owes whom.",Inter:$font.family,20:$font.size.lg,r,align(l),lh(1.5:$font.lineHeight.normal)) p(0,192) s(fill,hug:90) ext(400,) f[(01365ff86d16b00b,tok(color.text.secondary,#868E96))] "Text 3"
+45a80c8d961603d6 fr p(1360,0) s(1200,627) f[(83c7251defbc7686,tok(color.surface.container.high,#EEEBE1))] clip "LinkedIn project media"
+  f4750a2925f611f5 r p(560,62) s(800,568) f[(a07f4df65d2d9907,img(Assets/Screenshots/MonthlyExpensesPage-light.webp))] st[(30b8b815a28b1173,tok(color.outline,#C7C2AF),w(1.5:$stroke.width.mid),pos(i))] rd(16:$radius.lg) shadow(tok(color.shadow,#1B1D20),o(0.1:$visibility.faint),y(4),blur(12),id(c3c23f2756c9009e)) shadow(tok(color.shadow,#1B1D20),o(0.2:$visibility.subtle),y(24),blur(48),id(8272eed011ce7b8b)) "Monthly expenses, light"
+  048593670a86d925 r p(468,292) s(624,443) f[(b1f2c0d0b50732e3,img(Assets/Screenshots/GroupingExpensesPage-dark.webp))] rd(16:$radius.lg) shadow(tok(color.shadow,#1B1D20),o(0.2:$visibility.subtle),y(8),blur(16),id(faade6619ca534ac)) shadow(tok(color.shadow,#1B1D20),o(0.4:$visibility.soft),y(32),blur(64),id(6192944c011fd7ea)) "Grouping, dark"
+  27476306f927a8a8 al(v,g(16:$spacing.lg),pad(0:$spacing.none)) p(64,172.5) s(372,hug:282) f[] "Text"
+    8e7b0a5560a3ecfd al(h,y(c),g(24:$spacing.xl),pad(0:$spacing.none)) p(0,0) s(hug:284.36,hug:72) f[] "Wordmark"
+      5c11546755db9921 r p(0,0) s(72,72) f[(71f4515671c9c2ac,img(Assets/kukkaro-icon.png,fit))] "Icon"
+      cb4892dde57227db t("Kukkaro",Oswald:$font.family.heading,64:$font.size.6xl,light:$font.weight.subtle,align(l),lh(1:$font.lineHeight.none)) p(96,4) s(hug:188.36,hug:64) f[(026e8b6981e460cf,tok(color.text.primary,#000000))] "Text 4"
+    5dd9caa5d8563c02 t("Expense tracking for shared households",Inter:$font.family,32:$font.size.2xl,m:$font.weight.mid,align(l),lh(1.375:$font.lineHeight.snug)) p(0,88) s(fill,hug:88) ext(372,) f[(707fc6e7d48b3e97,tok(color.text.primary,#000000))] "Text 5"
+    61b1a45f16f52850 t("Split costs, income and transfers between the people you live with, and see who owes whom.",Inter:$font.family,20:$font.size.lg,r,align(l),lh(1.5:$font.lineHeight.normal)) p(0,192) s(fill,hug:90) ext(372,) f[(ce40f9798464d319,tok(color.text.secondary,#868E96))] "Text 6"
+bp:end
