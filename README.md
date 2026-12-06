@@ -136,6 +136,10 @@ purchases from the start of the month two months back up to today. When you run
 it again, it adds purchases for the days since the last run. A second run on the
 same day adds nothing.
 
+The first run also adds a trip to Gran Canaria in the previous month, as the
+grouping "Kanarian matka". The profile images and the grouping image are in
+`assets/demo`, and every run copies them to the content directory.
+
 Start server by running `bun server`.
 
 ### Client web app

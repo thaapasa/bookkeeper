@@ -10,21 +10,31 @@
  * month. The one-off purchases cover the days from the start of the month two
  * months back up to today. A rerun adds purchases only for the days after the
  * latest purchase, so a rerun on the same day adds nothing.
+ *
+ * The first run also adds a trip to Gran Canaria in the previous month as the
+ * grouping "Kanarian matka". The profile images and the grouping image come
+ * from `assets/demo`, and every run copies them to the content directory again.
  */
 import { DateTime } from 'luxon';
+import path from 'path';
 
 import { evenBeneficiaryDivision, ExpenseInput, ExpenseType } from 'shared/expense';
 import { ISODate, toDateTime, toISODate } from 'shared/time';
 import { ObjectId } from 'shared/types';
 import { Money } from 'shared/util';
+import { groupingImageHandler } from 'server/content/GroupingImage';
+import { profileImageHandler } from 'server/content/ProfileImage';
 import { createExpense } from 'server/data/BasicExpenseService';
 import { db, DbTask, shutdownDb } from 'server/data/Db';
+import { insertExpenseGrouping, setGroupingImageById } from 'server/data/grouping/GroupingDb';
 import { createRecurringFromExpense } from 'server/data/RecurringExpenseDb';
 import { logger } from 'server/Logger';
 
 const GROUP_NAME = 'Virtasen koti';
 const PASSWORD = 'salasana';
 const MONTHS_BACK = 2;
+const TRIP_TITLE = 'Kanarian matka';
+const ASSET_DIR = path.join(import.meta.dir, '../../assets/demo');
 
 interface DemoUser {
   key: 'aino' | 'eero';
@@ -53,6 +63,7 @@ const CATEGORIES: Record<string, string[]> = {
   Viihde: ['Suoratoisto', 'Elokuvat', 'Kirjat'],
   Terveys: ['Apteekki'],
   Muut: ['Puhelin', 'Vaatteet'],
+  Matkailu: ['Lennot', 'Majoitus', 'Matkakulut'],
   Tulot: ['Palkka'],
 };
 
@@ -64,6 +75,8 @@ type Ids = {
   categories: Record<string, ObjectId>;
 };
 
+type BaseIds = Omit<Ids, 'categories'>;
+
 interface Entry {
   title: string;
   receiver: string;
@@ -74,16 +87,18 @@ interface Entry {
   type?: ExpenseType;
   /** Benefits both users even when the purchase is paid from one user's account. */
   shared?: boolean;
+  groupingId?: ObjectId;
 }
 
-interface RecurringEntry extends Omit<Entry, 'sum'> {
+/** An entry on a given day of the month or the trip. */
+interface DayEntry extends Omit<Entry, 'sum'> {
   sum: string;
   day: number;
 }
 
 // Days stay at 28 or below so that the monthly recurrence keeps the same day
 // in every month.
-const RECURRING: RecurringEntry[] = [
+const RECURRING: DayEntry[] = [
   {
     title: 'Vuokra',
     receiver: 'Kiinteistö Oy Koivukuja',
@@ -188,20 +203,115 @@ const RECURRING: RecurringEntry[] = [
   },
 ];
 
+const TRIP_DAYS = 8;
+
+/** Trip expenses. `day` counts from the first day of the trip, starting at 0. */
+const TRIP: DayEntry[] = [
+  {
+    title: 'Lennot Gran Canarialle',
+    receiver: 'Norwegian',
+    category: 'Lennot',
+    sum: '612.40',
+    user: 'aino',
+    source: 'aino',
+    shared: true,
+    day: 0,
+  },
+  {
+    title: 'Hotelli, 7 yötä',
+    receiver: 'Hotel Dunas Mirador',
+    category: 'Majoitus',
+    sum: '1094.00',
+    user: 'eero',
+    source: 'eero',
+    shared: true,
+    day: 0,
+  },
+  {
+    title: 'Pysäköinti lentoasemalla',
+    receiver: 'Finavia',
+    category: 'Matkakulut',
+    sum: '56.00',
+    user: 'eero',
+    source: 'yhteinen',
+    day: 0,
+  },
+  {
+    title: 'Vuokra-auto',
+    receiver: 'Cicar',
+    category: 'Matkakulut',
+    sum: '168.00',
+    user: 'eero',
+    source: 'yhteinen',
+    day: 1,
+  },
+  {
+    title: 'Ruokaostokset',
+    receiver: 'Spar Playa del Inglés',
+    category: 'Ruokakauppa',
+    sum: '46.85',
+    user: 'aino',
+    source: 'yhteinen',
+    day: 1,
+  },
+  {
+    title: 'Illallinen',
+    receiver: 'Restaurante La Casa Vieja',
+    category: 'Ravintolat',
+    sum: '78.50',
+    user: 'eero',
+    source: 'eero',
+    shared: true,
+    day: 2,
+  },
+  {
+    title: 'Kalaravintola',
+    receiver: 'Cofradía de Arguineguín',
+    category: 'Ravintolat',
+    sum: '64.20',
+    user: 'aino',
+    source: 'aino',
+    shared: true,
+    day: 4,
+  },
+  {
+    title: 'Retki Roque Nublolle',
+    receiver: 'Gran Canaria Tours',
+    category: 'Matkakulut',
+    sum: '96.00',
+    user: 'aino',
+    source: 'yhteinen',
+    day: 5,
+  },
+  {
+    title: 'Tuliaisia',
+    receiver: 'Mercado de Vegueta',
+    category: 'Matkakulut',
+    sum: '38.90',
+    user: 'aino',
+    source: 'aino',
+    day: 6,
+  },
+];
+
 async function addDemoData() {
   checkNotProduction();
   const today = toDateTime().startOf('day');
   const windowStart = today.startOf('month').minus({ months: MONTHS_BACK });
   await db.tx(async tx => {
     const existing = await findGroup(tx);
-    const ids = existing ?? (await createGroup(tx));
+    const base = existing ?? (await createGroup(tx));
+    const ids = { ...base, categories: await ensureCategories(tx, base.groupId) };
+    await setProfileImages(tx, ids);
     if (!existing) {
       await createRecurring(tx, ids, windowStart);
     }
+    const trip = await ensureTrip(tx, ids, today);
     const lastDate = await lastPurchaseDate(tx, ids.groupId);
     const firstDay = lastDate ? toDateTime(lastDate).plus({ days: 1 }) : windowStart;
     let count = 0;
     for (let day = DateTime.max(firstDay, windowStart); day <= today; day = day.plus({ days: 1 })) {
+      if (isDuringTrip(day, trip)) continue;
       for (const entry of purchasesForDay(day)) {
         await addEntry(tx, ids, entry, toISODate(day));
         count++;
@@ -222,7 +332,7 @@ function checkNotProduction() {
   }
 }
 
-async function findGroup(tx: DbTask): Promise<Ids | undefined> {
+async function findGroup(tx: DbTask): Promise<BaseIds | undefined> {
   const group = await tx.oneOrNone<{ id: ObjectId }>(
     `SELECT id FROM groups WHERE name = $/name/ ORDER BY id LIMIT 1`,
     { name: GROUP_NAME },
@@ -238,10 +348,6 @@ async function findGroup(tx: DbTask): Promise<Ids | undefined> {
     `SELECT id, name FROM sources WHERE group_id = $/groupId/`,
     { groupId },
   );
-  const categories = await tx.manyOrNone<{ id: ObjectId; name: string }>(
-    `SELECT id, name FROM categories WHERE group_id = $/groupId/ AND parent_id IS NOT NULL`,
-    { groupId },
-  );
   return {
     groupId,
     users: byKey(
@@ -253,11 +359,6 @@ async function findGroup(tx: DbTask): Promise<Ids | undefined> {
       SOURCES.map(s => s.key),
       k => sources.find(s => s.name === SOURCES.find(d => d.key === k)!.name)?.id,
       'source',
-    ),
-    categories: byKey(
-      Object.values(CATEGORIES).flat(),
-      k => categories.find(c => c.name === k)?.id,
-      'category',
     ),
   };
 }
@@ -280,7 +381,7 @@ function byKey<K extends string>(
   return result;
 }
 
-async function createGroup(tx: DbTask): Promise<Ids> {
+async function createGroup(tx: DbTask): Promise<BaseIds> {
   logger.info(`Creating the demo group "${GROUP_NAME}"`);
   for (const u of USERS) {
     const taken = await tx.oneOrNone(`SELECT id FROM users WHERE username = $/username/`, {
@@ -335,25 +436,39 @@ async function createGroup(tx: DbTask): Promise<Ids> {
     );
   }
 
+  return { groupId, users, sources };
+}
+
+/** Creates the categories that are missing, so that older demo groups get new categories too. */
+async function ensureCategories(tx: DbTask, groupId: ObjectId): Promise<Ids['categories']> {
   const categories: Ids['categories'] = {};
   for (const [parent, children] of Object.entries(CATEGORIES)) {
-    const parentId = (
-      await tx.one<{ id: ObjectId }>(
-        `INSERT INTO categories (group_id, name) VALUES ($/groupId/, $/name/) RETURNING id`,
-        { groupId, name: parent },
-      )
-    ).id;
+    const parentId = await ensureCategory(tx, groupId, null, parent);
     for (const child of children) {
-      categories[child] = (
-        await tx.one<{ id: ObjectId }>(
-          `INSERT INTO categories (group_id, parent_id, name)
-            VALUES ($/groupId/, $/parentId/, $/name/) RETURNING id`,
-          { groupId, parentId, name: child },
-        )
-      ).id;
+      categories[child] = await ensureCategory(tx, groupId, parentId, child);
     }
   }
-  return { groupId, users, sources, categories };
+  return categories;
+}
+
+async function ensureCategory(
+  tx: DbTask,
+  groupId: ObjectId,
+  parentId: ObjectId | null,
+  name: string,
+): Promise<ObjectId> {
+  const existing = await tx.oneOrNone<{ id: ObjectId }>(
+    `SELECT id FROM categories
+      WHERE group_id = $/groupId/ AND parent_id IS NOT DISTINCT FROM $/parentId/ AND name = $/name/`,
+    { groupId, parentId, name },
+  );
+  if (existing) return existing.id;
+  const row = await tx.one<{ id: ObjectId }>(
+    `INSERT INTO categories (group_id, parent_id, name) VALUES ($/groupId/, $/parentId/, $/name/)
+      RETURNING id`,
+    { groupId, parentId, name },
+  );
+  return row.id;
 }
 
 async function createRecurring(tx: DbTask, ids: Ids, windowStart: DateTime) {
@@ -365,6 +480,77 @@ async function createRecurring(tx: DbTask, ids: Ids, windowStart: DateTime) {
     });
   }
   logger.info({ count: RECURRING.length }, 'Created recurring expenses');
+}
+
+/**
+ * Copies an image from `assets/demo` with the server's image handler, which
+ * writes the resized variants under the same name every time. The asset names
+ * must not contain dashes, because the handler reads the part after the last
+ * dash as the variant suffix.
+ */
+function copyAsset(
+  handler: typeof profileImageHandler | typeof groupingImageHandler,
+  filename: string,
+  options?: Parameters<typeof groupingImageHandler.saveImages>[1],
+): Promise<string> {
+  const filepath = path.join(ASSET_DIR, filename);
+  return handler.saveImages({ filename, filepath, sizeInBytes: Bun.file(filepath).size }, options);
+}
+
+async function setProfileImages(tx: DbTask, ids: Ids) {
+  for (const u of USERS) {
+    const image = await copyAsset(profileImageHandler, `demo_${u.key}.webp`);
+    await tx.none(`UPDATE users SET image = $/image/ WHERE id = $/userId/`, {
+      image,
+      userId: ids.users[u.key],
+    });
+  }
+}
+
+interface Trip {
+  groupingId: ObjectId;
+  startDate: ISODate;
+  endDate: ISODate;
+}
+
+/** Creates the trip on the first run, in the month before the current one. */
+async function ensureTrip(tx: DbTask, ids: Ids, today: DateTime): Promise<Trip> {
+  const existing = await tx.oneOrNone<Trip>(
+    `SELECT id AS "groupingId", start_date AS "startDate", end_date AS "endDate"
+      FROM expense_groupings WHERE group_id = $/groupId/ AND title = $/title/`,
+    { groupId: ids.groupId, title: TRIP_TITLE },
+  );
+  const image = await copyAsset(groupingImageHandler, 'demo_kanaria.webp', { fit: 'cover' });
+  if (existing) {
+    await setGroupingImageById(tx, ids.groupId, existing.groupingId, image);
+    return existing;
+  }
+  const start = today.startOf('month').minus({ months: 1 }).set({ day: 8 });
+  const trip = {
+    startDate: toISODate(start),
+    endDate: toISODate(start.plus({ days: TRIP_DAYS - 1 })),
+  };
+  const groupingId = await insertExpenseGrouping(tx, ids.groupId, ids.users.aino, {
+    title: TRIP_TITLE,
+    color: '#f59f00',
+    tags: ['loma'],
+    private: false,
+    onlyOwn: false,
+    categories: [],
+    ...trip,
+  });
+  await setGroupingImageById(tx, ids.groupId, groupingId, image);
+  for (const t of TRIP) {
+    const date = toISODate(start.plus({ days: t.day }));
+    await addEntry(tx, ids, { ...t, sum: Money.from(t.sum), groupingId }, date);
+  }
+  logger.info({ groupingId, ...trip }, 'Created the demo trip');
+  return { groupingId, ...trip };
+}
+
+function isDuringTrip(day: DateTime, trip: Trip) {
+  const date = toISODate(day);
+  return date >= trip.startDate && date <= trip.endDate;
 }
 
 function addEntry(tx: DbTask, ids: Ids, entry: Entry, date: ISODate) {
@@ -381,6 +567,7 @@ function addEntry(tx: DbTask, ids: Ids, entry: Entry, date: ISODate) {
     categoryId: ids.categories[entry.category],
     confirmed: true,
     description: null,
+    ...(entry.groupingId ? { groupingId: entry.groupingId } : {}),
     ...(entry.shared
       ? { division: evenBeneficiaryDivision(type, entry.sum, Object.values(ids.users)) }
       : {}),
@@ -391,7 +578,7 @@ function addEntry(tx: DbTask, ids: Ids, entry: Entry, date: ISODate) {
 async function lastPurchaseDate(tx: DbTask, groupId: ObjectId): Promise<ISODate | undefined> {
   const row = await tx.one<{ date: ISODate | null }>(
     `SELECT MAX(date) AS date FROM expenses
-      WHERE group_id = $/groupId/ AND subscription_id IS NULL`,
+      WHERE group_id = $/groupId/ AND subscription_id IS NULL AND grouping_id IS NULL`,
     { groupId },
   );
   return row.date ?? undefined;
