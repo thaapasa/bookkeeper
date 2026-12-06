@@ -40,7 +40,9 @@ ReactDOM.createRoot(container).render(
     <DatesProvider settings={{ locale: 'fi' }}>
       <QueryClientProvider client={queryClient}>
         <App />
-        <ReactQueryDevtools initialIsOpen={false} />
+        {import.meta.env.VITE_QUERY_DEVTOOLS !== 'false' && (
+          <ReactQueryDevtools initialIsOpen={false} />
+        )}
       </QueryClientProvider>
     </DatesProvider>
   </MantineProvider>,
