@@ -27,6 +27,9 @@ don't install the fonts, Brilliant draws the text with a fallback font or at the
   are instances of it, so they stay in sync with the light version. A page with a phone layout has a
   second master, 390 wide, named `<Page> · phone`.
 - `Assets/`: the images that the canvases use, such as sample photos.
+  - `Assets/Screenshots/`: screenshots of the running app, made with the demo data (see
+    `bun demo-data` in the main `README.md`). Name each file after its page component and color
+    scheme, such as `MonthlyExpensesPage-dark.webp`. Store them as lossless WebP files.
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
   sync with the code and aren't a source for it.
 
