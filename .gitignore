@@ -7,6 +7,9 @@
 !**/.yarn/versions
 **/.pnp.*
 
+.mcp.json
+airlock.local.toml
+
 .env.local
 tsconfig.tsbuildinfo
 nohup.out
